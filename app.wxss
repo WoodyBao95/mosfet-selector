@@ -1,0 +1,8 @@
+/* Global app styles — kept minimal; page-specific styles in page .wxss files */
+page {
+  background: #f5f6fa;
+  font-family: -apple-system, 'PingFang SC', 'Helvetica Neue', Arial, sans-serif;
+  color: #222;
+  font-size: 28rpx;
+  box-sizing: border-box;
+}

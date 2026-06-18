@@ -1,0 +1,351 @@
+<!-- pages/index/index.wxml -->
+<view class="container">
+  <!-- Header -->
+  <view class="header">
+    <view class="header-top">
+      <image src="/images/omnivision_logo.png" class="header-logo-img" mode="heightFix" />
+      <view>
+        <view class="h1">MOSFET 应用选型推荐</view>
+        <view class="header-sub">Get MOSFETs Suggested Based on Your Application</view>
+      </view>
+    </view>
+    <scroll-view scroll-x class="tabs-scroll">
+      <view class="tabs">
+        <view wx:for="{{tabs}}" wx:key="key"
+          class="tab-btn {{currentTab === item.key ? 'active' : ''}}"
+          data-tab="{{item.key}}"
+          bindtap="switchTab">
+          {{item.label}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="main">
+    <view class="hint">请先选择所有必填（*）筛选条件，即可显示推荐结果。</view>
+
+    <!-- DCDC -->
+    <view wx:if="{{currentTab === 'dcdc'}}">
+      <view class="filter-panel">
+        <view class="filter-group">
+          <view class="filter-group-title">Input Voltage (V) <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{dcdcFilters.B}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="dcdc" data-key="B" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="filter-group">
+          <view class="filter-group-title">Output Voltage (V) <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{dcdcFilters.C}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="dcdc" data-key="C" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="filter-group">
+          <view class="filter-group-title">Output Power <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{dcdcFilters.D}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="dcdc" data-key="D" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="filter-group">
+          <view class="filter-group-title">Switching Frequency <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{dcdcFilters.E}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="dcdc" data-key="E" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="reset-btn" data-tab="dcdc" bindtap="resetFilters">↺ 重置筛选</view>
+      <view class="results-section">
+        <view class="results-header">
+          <text class="title">Suggested MOSFETs</text>
+          <text class="results-count">{{dcdcCount}}</text>
+        </view>
+        <view wx:if="{{dcdcResults.length === 0}}" class="no-results">
+          <view class="icon">🔍</view>
+          <text style="font-weight:700">请先选择所有筛选条件</text>
+          <text>选择应用参数后查看推荐MOSFET</text>
+        </view>
+        <view wx:else class="results-table">
+          <scroll-view scroll-x>
+            <view class="table-scroll">
+              <view class="table-header">
+                <view class="th th-idx">#</view>
+                <view class="th th-pn">Part Number</view>
+                <view class="th th-pkg">Package</view>
+                <view class="th th-vth">Typ VTH (V)</view>
+                <view class="th th-rdson">Max RDSON@VGS=10V (mΩ)</view>
+                <view class="th th-ds">Datasheet</view>
+              </view>
+              <view wx:for="{{dcdcResults}}" wx:key="F" class="table-row">
+                <view class="td td-idx">{{index + 1}}</view>
+                <view class="td td-pn"><text class="part-number">{{item.F}}</text></view>
+                <view class="td td-pkg"><text class="package-badge">{{item.G}}</text></view>
+                <view class="td td-vth">{{item.H}}</view>
+                <view class="td td-rdson">{{item.I}}</view>
+                <view class="td td-ds">
+                  <view wx:if="{{item.J}}" class="ds-link" data-url="{{item.J}}" bindtap="openDatasheet">📄 PDF</view>
+                  <text wx:else style="color:#bbb">—</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+      <view wx:if="{{showBuckSchematic}}" class="schematic-section">
+        <view class="schematic-header">Buck Converter Topology <text class="schematic-sub">(Vin &gt; Vout — 降压)</text></view>
+        <view class="schematic-body"><image src="/images/buck_schematic.jpg" mode="widthFix" class="schematic-img" lazy-load /></view>
+      </view>
+      <view wx:if="{{showBoostSchematic}}" class="schematic-section">
+        <view class="schematic-header">Boost Converter Topology <text class="schematic-sub">(Vin &lt; Vout — 升压)</text></view>
+        <view class="schematic-body"><image src="/images/boost_schematic.jpg" mode="widthFix" class="schematic-img" lazy-load /></view>
+      </view>
+    </view>
+
+    <!-- BLDC -->
+    <view wx:if="{{currentTab === 'bldc'}}">
+      <view class="filter-panel">
+        <view class="filter-group">
+          <view class="filter-group-title">Operating Voltage <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{bldcFilters.B}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="bldc" data-key="B" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="filter-group">
+          <view class="filter-group-title">Power <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{bldcFilters.C}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="bldc" data-key="C" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="filter-group">
+          <view class="filter-group-title">Topology <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{bldcFilters.D}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="bldc" data-key="D" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="reset-btn" data-tab="bldc" bindtap="resetFilters">↺ 重置筛选</view>
+      <view class="results-section">
+        <view class="results-header">
+          <text class="title">Suggested MOSFETs</text>
+          <text class="results-count">{{bldcCount}}</text>
+        </view>
+        <view wx:if="{{bldcResults.length === 0}}" class="no-results">
+          <view class="icon">🔍</view>
+          <text style="font-weight:700">请先选择所有筛选条件</text>
+        </view>
+        <view wx:else class="results-table">
+          <scroll-view scroll-x>
+            <view class="table-scroll">
+              <view class="table-header">
+                <view class="th th-idx">#</view>
+                <view class="th th-freq">Freq.</view>
+                <view class="th th-pn">Part Number</view>
+                <view class="th th-pkg">Package</view>
+                <view class="th th-vth">VTH (V)</view>
+                <view class="th th-rdson">RDSON (mΩ)</view>
+                <view class="th th-ds">Datasheet</view>
+              </view>
+              <view wx:for="{{bldcResults}}" wx:key="F" class="table-row">
+                <view class="td td-idx">{{index + 1}}</view>
+                <view class="td td-freq">{{item.E}}</view>
+                <view class="td td-pn"><text class="part-number">{{item.F}}</text></view>
+                <view class="td td-pkg"><text class="package-badge">{{item.G}}</text></view>
+                <view class="td td-vth">{{item.H}}</view>
+                <view class="td td-rdson">{{item.I}}</view>
+                <view class="td td-ds">
+                  <view wx:if="{{item.J}}" class="ds-link" data-url="{{item.J}}" bindtap="openDatasheet">📄 PDF</view>
+                  <text wx:else style="color:#bbb">—</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+    </view>
+
+    <!-- SoftStart -->
+    <view wx:if="{{currentTab === 'softstart'}}">
+      <view class="filter-panel">
+        <view class="filter-group">
+          <view class="filter-group-title">Operating Voltage <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{softstartFilters.B}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="softstart" data-key="B" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="filter-group">
+          <view class="filter-group-title">Power <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{softstartFilters.C}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="softstart" data-key="C" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="reset-btn" data-tab="softstart" bindtap="resetFilters">↺ 重置筛选</view>
+      <view class="results-section">
+        <view class="results-header">
+          <text class="title">Suggested MOSFETs</text>
+          <text class="results-count">{{softstartCount}}</text>
+        </view>
+        <view wx:if="{{softstartResults.length === 0}}" class="no-results">
+          <view class="icon">🔍</view>
+          <text style="font-weight:700">请先选择所有筛选条件</text>
+        </view>
+        <view wx:else class="results-table">
+          <scroll-view scroll-x>
+            <view class="table-scroll">
+              <view class="table-header">
+                <view class="th th-idx">#</view>
+                <view class="th th-gen">Gen</view>
+                <view class="th th-pn">Part Number</view>
+                <view class="th th-pkg">Package</view>
+                <view class="th th-vth">VTH (V)</view>
+                <view class="th th-rdson">RDSON (mΩ)</view>
+                <view class="th th-ds">Datasheet</view>
+              </view>
+              <view wx:for="{{softstartResults}}" wx:key="E" class="table-row">
+                <view class="td td-idx">{{index + 1}}</view>
+                <view class="td td-gen">{{item.D}}</view>
+                <view class="td td-pn"><text class="part-number">{{item.E}}</text></view>
+                <view class="td td-pkg"><text class="package-badge">{{item.F}}</text></view>
+                <view class="td td-vth">{{item.G}}</view>
+                <view class="td td-rdson">{{item.H}}</view>
+                <view class="td td-ds">
+                  <view wx:if="{{item.J}}" class="ds-link" data-url="{{item.J}}" bindtap="openDatasheet">📄 PDF</view>
+                  <text wx:else style="color:#bbb">—</text>
+                </view>
+              </view>
+            </view>
+          </scroll-view>
+        </view>
+      </view>
+    </view>
+
+    <!-- Powerbank -->
+    <view wx:if="{{currentTab === 'powerbank'}}">
+      <view class="filter-panel">
+        <view class="filter-group">
+          <view class="filter-group-title">产品功率 <text class="required-star"> *</text></view>
+          <view class="option-list">
+            <view wx:for="{{powerbankFilters.A}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="powerbank" data-key="A" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="filter-group">
+          <view class="filter-group-title">电池串数 <text style="font-size:22rpx;color:#888;font-weight:400;margin-left:8rpx">(可选)</text></view>
+          <view class="option-list">
+            <view wx:for="{{powerbankFilters.B}}" wx:key="value"
+              class="option-item {{item.selected ? 'selected' : ''}} {{item.disabled ? 'disabled' : ''}}"
+              data-tab="powerbank" data-key="B" data-value="{{item.value}}" bindtap="onSelectFilter">
+              <view class="radio-dot"></view>
+              <text>{{item.value}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+      <view class="reset-btn" data-tab="powerbank" bindtap="resetFilters">↺ 重置筛选</view>
+      <view class="results-section">
+        <view class="results-header">
+          <text class="title">推荐结果（按子模块分类）</text>
+          <text class="results-count">{{powerbankCount}}</text>
+        </view>
+        <view wx:if="{{powerbankModules.length === 0}}" class="no-results">
+          <view class="icon">🔍</view>
+          <text style="font-weight:700">请选择产品功率</text>
+          <text>选择筛选条件后查看推荐</text>
+        </view>
+        <view wx:else class="pb-cards">
+          <view wx:for="{{powerbankModules}}" wx:key="label" class="pb-card">
+            <view class="pb-card-header">
+              <text class="pb-idx">{{item.icon}} {{item.label}}</text>
+              <text class="pb-tag">{{item.tag}}</text>
+            </view>
+            <scroll-view scroll-x>
+              <view class="table-scroll">
+                <view class="table-header">
+                  <view class="th th-idx">#</view>
+                  <view class="th th-pn-wide">型号</view>
+                  <view class="th th-pkg-wide">封装</view>
+                  <view class="th th-bv">BVDSS</view>
+                  <view class="th th-vgs">Max Vgs</view>
+                  <view class="th th-vth">VGS(TH)</view>
+                  <view class="th th-rdson-wide">RDSON@10V</view>
+                  <view class="th th-rdson-wide">RDSON@4.5V</view>
+                  <view class="th th-ds">Datasheet</view>
+                  <view class="th th-alt">可替代</view>
+                </view>
+                <view wx:for="{{item.rows}}" wx:for-item="row" wx:key="D" class="table-row" style="{{row.rowStyle}}">
+                  <view class="td td-idx">{{row._idx}}</view>
+                  <view class="td td-pn-wide">
+                    <text class="part-number {{row.isMissing ? 'missing-part' : ''}}">{{row.D}}</text>
+                  </view>
+                  <view class="td td-pkg-wide"><text class="package-badge">{{row.E}}</text></view>
+                  <view class="td td-bv">{{row.F}}</view>
+                  <view class="td td-vgs">{{row.G}}</view>
+                  <view class="td td-vth">{{row.H}}</view>
+                  <view class="td td-rdson-wide">{{row.I}}</view>
+                  <view class="td td-rdson-wide">{{row.J}}</view>
+                  <view class="td td-ds">
+                    <view wx:if="{{row.K}}" class="ds-link" data-url="{{row.K}}" bindtap="openDatasheet">📄 PDF</view>
+                    <text wx:else style="color:#bbb">—</text>
+                  </view>
+                  <view class="td td-alt">{{row.L}}</view>
+                </view>
+              </view>
+            </scroll-view>
+          </view>
+        </view>
+      </view>
+      <view class="schematic-section">
+        <view class="schematic-header">应用框图</view>
+        <view class="schematic-body"><image src="/images/powerbank_topology.jpg" mode="widthFix" class="schematic-img" lazy-load /></view>
+      </view>
+    </view>
+
+  </view>
+</view>
